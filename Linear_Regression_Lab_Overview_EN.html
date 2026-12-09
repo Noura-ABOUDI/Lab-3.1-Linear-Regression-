@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Regression: Interactive Lab</title>
+<style>
+:root{--bg:#f6f7fb;--surface:#fff;--text:#1d2330;--muted:#5d6676;--accent:#2563eb;--accent2:#7c3aed;--accent-soft:#e8efff;--border:#e1e5ee;--code:#f1f3f8;--warn:#b45309;--warn-bg:#fdf3e4;--ok:#047857;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1218;--surface:#171c26;--text:#e6e9f0;--muted:#9aa4b5;--accent:#6ea8ff;--accent2:#a78bfa;--accent-soft:#1d2a44;--border:#283042;--code:#1d2330;--warn:#f0b35a;--warn-bg:#2a2216;--ok:#34d399;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1218;--surface:#171c26;--text:#e6e9f0;--muted:#9aa4b5;--accent:#6ea8ff;--accent2:#a78bfa;--accent-soft:#1d2a44;--border:#283042;--code:#1d2330;--warn:#f0b35a;--warn-bg:#2a2216;--ok:#34d399;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:60px 24px 56px;position:relative;overflow:hidden}
+.hero-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center}
+.hero h1{margin:0 0 10px;font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.15}
+.hero p{margin:0 0 18px;opacity:.93;font-size:1.08rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:999px;font-size:.88rem}
+.hero .illus{background:rgba(255,255,255,.12);border-radius:16px;padding:10px}
+.hero .illus .fit{stroke:#fff;stroke-width:3;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 2.4s ease forwards}
+.hero .illus .res{stroke:rgba(255,255,255,.7);stroke-width:1.5;stroke-dasharray:4 4}
+.hero .illus .dot{fill:#fff;animation:pop .5s ease both}
+.hero .illus .dot:nth-of-type(2){animation-delay:.1s}.hero .illus .dot:nth-of-type(4){animation-delay:.2s}.hero .illus .dot:nth-of-type(6){animation-delay:.3s}.hero .illus .dot:nth-of-type(8){animation-delay:.4s}
+.hero .illus .axis{stroke:rgba(255,255,255,.6)}.hero .illus .lbl{fill:#fff;font-size:13px}.hero .illus .small{font-size:11px;opacity:.85}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:20}
+nav.toc{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+nav.toc ul{list-style:none;margin:0 auto;padding:0 14px;max-width:1100px;display:flex;gap:2px}
+nav.toc a{display:block;padding:13px 11px;color:var(--muted);text-decoration:none;font-size:.88rem;border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
+nav.toc a:hover,nav.toc a.on{color:var(--text);border-color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:10px 20px 90px}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:26px 28px;margin:26px 0;box-shadow:0 1px 2px rgba(0,0,0,.03);animation:rise .6s ease both}
+.step-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:12px}
+.step-head h2{margin:0;font-size:1.55rem}
+.num{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem}
+.pill{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.8rem;font-weight:600}
+.lead{color:var(--muted);font-size:1.04rem;margin:6px 0 16px}
+h3{font-size:1.15rem;margin:22px 0 8px}h4{margin:0 0 8px;font-size:1.02rem}
+.fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:14px 0}
+.fcard{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px 18px;transition:transform .2s,box-shadow .2s}
+.fcard:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.07)}
+.fcard p{margin:6px 0 0;font-size:.95rem;color:var(--muted)}
+pre{background:var(--code);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:.86rem;line-height:1.5;margin:8px 0}
+pre code{background:none;padding:0}
+pre.formula{font-size:.9rem;white-space:pre-wrap}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;background:var(--code);padding:2px 6px;border-radius:6px;font-size:.9em}
+.figure{margin:20px 0 0;text-align:center}
+.figure figure-inner{display:block}
+.figure svg{width:100%;max-width:560px;height:auto}
+.figure figcaption{color:var(--muted);font-size:.92rem;margin-top:8px}
+.illus .dot{fill:var(--accent)}.illus .res{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:4 4}.illus .fit{stroke:var(--accent2);stroke-width:3}
+.illus .axis{stroke:var(--muted)}.illus .lbl{fill:var(--muted);font-size:13px}.illus .small{font-size:11px}
+.pg{margin-top:12px}
+.pg-controls{display:flex;flex-wrap:wrap;gap:20px;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px 18px}
+.pg-controls label{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);min-width:220px;flex:1}
+.pg-controls input[type=range]{width:100%;accent-color:var(--accent)}
+.pg-controls b{color:var(--text)}
+.btns{display:flex;gap:8px}
+.btn{display:inline-block;padding:10px 18px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:600;font-size:.95rem;cursor:pointer;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn.ghost2{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.pg-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:14px}
+@media (max-width:860px){.pg-grid,.hero-in{grid-template-columns:1fr}}
+#scatter,#loss{width:100%;height:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+#scatter .pt{fill:var(--accent);opacity:.65}
+#scatter .fitline{stroke:var(--accent2);stroke-width:3;transition:all .18s linear}
+#scatter .grid{stroke:var(--border)}#scatter .axis{stroke:var(--muted)}
+#scatter .tick,#loss .tick{fill:var(--muted);font-size:12px}
+#scatter .lbl{fill:var(--muted);font-size:13px}
+#loss .bg{fill:var(--surface)}#loss .axis{stroke:var(--muted)}
+#loss .lossline{fill:none;stroke:var(--ok);stroke-width:2.2}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stats div{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
+.stats span{display:block;font-size:.78rem;color:var(--muted)}
+.stats b{font-size:1.05rem}
+.status{color:var(--warn);font-size:.92rem;min-height:1.4em;margin:8px 0}
+.tabs{display:flex;gap:8px;margin:6px 0 4px;flex-wrap:wrap}
+.tab{padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--muted);cursor:pointer;font-weight:600}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabpane{display:none}.tabpane.on{display:block;animation:rise .35s ease both}
+.codecard{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:10px 0;background:var(--code)}
+.codebar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--surface);border-bottom:1px solid var(--border);font-size:.82rem;color:var(--muted)}
+.codecard pre{margin:0;border:0;border-radius:0}
+.copy{font-size:.8rem;padding:4px 10px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
+.copy:hover{border-color:var(--accent);color:var(--accent)}
+.cellrow{margin:8px 0 12px}.cap{margin:0 0 4px;color:var(--muted);font-size:.95rem}
+.todo{background:var(--warn-bg);border:1px solid var(--warn);border-radius:14px;padding:16px 20px;margin-top:18px}
+.todo-h{font-weight:700;color:var(--warn);margin-bottom:6px}
+.badge{background:var(--warn);color:#fff;border-radius:6px;padding:1px 8px;font-size:.78rem;letter-spacing:.05em}
+.qs{list-style:none;counter-reset:q;padding:0;margin:6px 0}
+.qs li{counter-increment:q;position:relative;padding:7px 0 7px 34px;border-bottom:1px dashed var(--border)}
+.qs li::before{content:counter(q);position:absolute;left:0;top:8px;width:23px;height:23px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.qcard{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:6px 18px 12px;margin:14px 0}
+.qcard h3{margin:12px 0 6px}
+details{border:1px solid var(--border);border-radius:10px;padding:8px 14px;margin:8px 0;background:var(--surface)}
+details summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:6px}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:13px 17px;border-radius:9px;margin:14px 0}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+.quiz{display:grid;gap:12px}
+.qz{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.qz label{cursor:pointer}
+.muted{color:var(--muted);font-size:.92rem}
+.table{width:100%;border-collapse:collapse;font-size:.93rem;margin:10px 0}
+.table th,.table td{border-bottom:1px solid var(--border);padding:9px 10px;text-align:left;vertical-align:top}
+.table th{background:var(--accent-soft)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:30px 20px 50px}
+
+.banner{display:flex;gap:18px;align-items:flex-start;background:linear-gradient(135deg,var(--accent-soft),var(--bg));border:1px solid var(--accent);border-radius:18px;padding:22px 24px;margin:26px 0;animation:rise .6s ease both}
+.banner h3{margin:0 0 6px;font-size:1.2rem}
+.banner p{margin:0 0 12px;color:var(--muted)}
+.banner-icon{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700}
+.banner .btn{display:inline-block;padding:10px 18px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="progress"></div>
+<header class="hero"><div class="hero-in">
+  <div>
+    <h1>Linear Regression: from Gradient Descent to One Function Call</h1>
+    <p>Understand the algorithm step by step, experiment with it interactively, then use the library to solve a new problem.</p>
+    <div class="chips"><span>Master M1 BDDS</span><span>120 minutes</span><span>Python · Pandas · Scikit-learn</span></div>
+    <p style="margin-top:16px"><a class="btn ghost2" style="color:#fff;border-color:#fff" href="index.html">Change language</a></p>
+  </div>
+  <svg viewBox="0 0 400 240" class="illus" role="img" aria-label="A regression line with residuals"><line class="axis" x1="20" y1="220" x2="385" y2="220"/><line class="axis" x1="20" y1="10" x2="20" y2="220"/><line class="res" x1="40" y1="190" x2="40" y2="195.6"/><line class="res" x1="80" y1="176" x2="80" y2="176.7"/><line class="res" x1="110" y1="150" x2="110" y2="162.5"/><line class="res" x1="150" y1="146" x2="150" y2="143.6"/><line class="res" x1="190" y1="118" x2="190" y2="124.7"/><line class="res" x1="230" y1="110" x2="230" y2="105.8"/><line class="res" x1="270" y1="84" x2="270" y2="86.9"/><line class="res" x1="300" y1="88" x2="300" y2="72.8"/><line class="res" x1="340" y1="60" x2="340" y2="53.9"/><line class="res" x1="370" y1="48" x2="370" y2="39.7"/><circle class="dot" cx="40" cy="190" r="5"/><circle class="dot" cx="80" cy="176" r="5"/><circle class="dot" cx="110" cy="150" r="5"/><circle class="dot" cx="150" cy="146" r="5"/><circle class="dot" cx="190" cy="118" r="5"/><circle class="dot" cx="230" cy="110" r="5"/><circle class="dot" cx="270" cy="84" r="5"/><circle class="dot" cx="300" cy="88" r="5"/><circle class="dot" cx="340" cy="60" r="5"/><circle class="dot" cx="370" cy="48" r="5"/><line class="fit" x1="20" y1="205" x2="380" y2="35"/><text x="300" y="30" class="lbl">ŷ = w·x + b</text><text x="330" y="232" class="lbl small">experience</text><text x="2" y="16" class="lbl small">salary</text></svg>
+</div></header>
+<nav class="toc"><ul><li><a href="#concepts">1 Concepts</a></li><li><a href="#playground">2 Playground</a></li><li><a href="#explore">3 Data</a></li><li><a href="#part2">4 From scratch</a></li><li><a href="#part3">5 Experiments</a></li><li><a href="#part4">6 Several features</a></li><li><a href="#part5">7 Scikit-learn</a></li><li><a href="#quiz">8 Quiz</a></li></ul></nav>
+<main>
+<section id="concepts" class="step"><div class="step-head"><span class="num">1</span><div><h2>The idea: a line, a cost, and gradient descent</h2></div></div><p class="lead">Start with the course: the model, the cost, and how gradient descent fits the weights. The formulas are the ones you saw in lectures.</p><div class="fcards"><div class="fcard"><h4>1 · Hypothesis</h4><pre class="formula">ŷ = w · x + b</pre><p>The prediction is a straight line. <b>w</b> is the slope (the weight of the feature), <b>b</b> is the bias (the intercept).</p></div><div class="fcard"><h4>2 · Cost (MSE)</h4><pre class="formula">J = (1/n) · Σ (y − ŷ)²</pre><p>The average squared error. Large errors count much more because they are squared. Training means making J small.</p></div><div class="fcard"><h4>3 · Gradients</h4><pre class="formula">∂J/∂w = −(2/n) · Σ x (y − ŷ)
+∂J/∂b = −(2/n) · Σ (y − ŷ)</pre><p>The direction in which the cost increases. The gradient tells you how to change w and b to reduce the error.</p></div><div class="fcard"><h4>4 · Update</h4><pre class="formula">w ← w − α · ∂J/∂w
+b ← b − α · ∂J/∂b</pre><p>Each iteration moves w and b a little against the gradient. α (the learning rate) sets the size of each step.</p></div><div class="fcard"><h4>5 · Learning rate α</h4><p>Too small: slow, many iterations. Too large: overshoots and can diverge. Iterations: how many updates you run.</p></div><div class="fcard"><h4>6 · Evaluate</h4><pre class="formula">MSE  = mean of (y − ŷ)²
+RMSE = √MSE    (in the target's unit)
+R²   = 1 − SS_res / SS_tot</pre><p>MSE and RMSE measure the error. R² is the share of variance explained (1 is perfect).</p></div></div><figure class="figure"><div><svg viewBox="0 0 400 240" class="illus" role="img" aria-label="A regression line with residuals"><line class="axis" x1="20" y1="220" x2="385" y2="220"/><line class="axis" x1="20" y1="10" x2="20" y2="220"/><line class="res" x1="40" y1="190" x2="40" y2="195.6"/><line class="res" x1="80" y1="176" x2="80" y2="176.7"/><line class="res" x1="110" y1="150" x2="110" y2="162.5"/><line class="res" x1="150" y1="146" x2="150" y2="143.6"/><line class="res" x1="190" y1="118" x2="190" y2="124.7"/><line class="res" x1="230" y1="110" x2="230" y2="105.8"/><line class="res" x1="270" y1="84" x2="270" y2="86.9"/><line class="res" x1="300" y1="88" x2="300" y2="72.8"/><line class="res" x1="340" y1="60" x2="340" y2="53.9"/><line class="res" x1="370" y1="48" x2="370" y2="39.7"/><circle class="dot" cx="40" cy="190" r="5"/><circle class="dot" cx="80" cy="176" r="5"/><circle class="dot" cx="110" cy="150" r="5"/><circle class="dot" cx="150" cy="146" r="5"/><circle class="dot" cx="190" cy="118" r="5"/><circle class="dot" cx="230" cy="110" r="5"/><circle class="dot" cx="270" cy="84" r="5"/><circle class="dot" cx="300" cy="88" r="5"/><circle class="dot" cx="340" cy="60" r="5"/><circle class="dot" cx="370" cy="48" r="5"/><line class="fit" x1="20" y1="205" x2="380" y2="35"/><text x="300" y="30" class="lbl">ŷ = w·x + b</text><text x="330" y="232" class="lbl small">experience</text><text x="2" y="16" class="lbl small">salary</text></svg></div><figcaption>The line is the model. Each dashed segment is a residual, the error that the MSE squares and averages.</figcaption></figure></section>
+<section id="playground" class="step"><div class="step-head"><span class="num">2</span><div><h2>Playground: watch gradient descent learn</h2></div></div>
+<div class="pg">
+  <div class="pg-controls">
+    <label>Learning rate α <b id="lrv">0.10</b>
+      <input id="lr" type="range" min="0.005" max="1.2" step="0.005" value="0.10"></label>
+    <label>Iterations <b id="itv">200</b>
+      <input id="iters" type="range" min="0" max="1000" step="5" value="200"></label>
+    <div class="btns">
+      <button id="play" class="btn" type="button">▶ Play</button>
+      <button id="reset" class="btn ghost2" type="button">↺ Reset</button>
+    </div>
+  </div>
+  <div class="pg-grid">
+    <div class="pg-plot"><svg id="scatter" viewBox="0 0 640 380" role="img"></svg></div>
+    <div class="pg-side">
+      <svg id="loss" viewBox="0 0 320 200" role="img"></svg>
+      <div class="stats"><div><span>Iteration</span><b id="sit">0</b></div><div><span>Slope w (k$ per year)</span><b id="sw">0.00</b></div><div><span>Intercept b (k$)</span><b id="sb">0.00</b></div><div><span>MSE (k$²)</span><b id="scost">–</b></div><div><span>Least-squares target</span><b id="starget">–</b></div></div>
+      <p id="status" class="status"></p>
+    </div>
+  </div>
+  <p class="muted">The data are the 200 salary points of this lab. The feature is standardized inside the loop, which keeps gradient descent stable. Try α = 0.01 (slow), α = 0.5 (fast), and α = 1.1 (diverges).</p>
+</div></section>
+<section id="explore" class="step"><div class="step-head"><span class="num">3</span><div><h2>Load and explore the data</h2><span class="pill">15 min</span></div></div><p class="lead">Run the cells in order. Each one is explained below it. The seven steps are: load, explore, separate features and target, split, fit, predict, evaluate.</p><div class="cellrow"><p class="cap"><b>Cell 1.</b> Shows the first five rows. The last column, <code>salary</code>, is the target.</p><div class="codecard"><div class="codebar"><span>Cell 1</span><button class="copy" type="button">Copy</button></div><pre><code>df.head()</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 2.</b> Shape (rows, columns), then the type and non-missing count of each column.</p><div class="codecard"><div class="codebar"><span>Cell 2</span><button class="copy" type="button">Copy</button></div><pre><code>print("Shape:", df.shape)
+df.info()</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 3.</b> Summary statistics. The columns have very different ranges.</p><div class="codecard"><div class="codebar"><span>Cell 3</span><button class="copy" type="button">Copy</button></div><pre><code>df.describe().round(2)</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 4.</b> Counts missing values per column: all zeros, so no cleaning is needed.</p><div class="codecard"><div class="codebar"><span>Cell 4</span><button class="copy" type="button">Copy</button></div><pre><code>df.isnull().sum()</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 5.</b> Separates features (all columns but the last) from the target (the last column).</p><div class="codecard"><div class="codebar"><span>Cell 5</span><button class="copy" type="button">Copy</button></div><pre><code>X = df.iloc[:, :-1].values    # every column except the last: the features
+Y = df.iloc[:, -1].values     # the last column: the target (salary)
+print("X shape:", X.shape, "| Y shape:", Y.shape)</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 6.</b> The same two selections on a tiny table, to see <code>iloc[:, :-1]</code> and <code>iloc[:, -1]</code>.</p><div class="codecard"><div class="codebar"><span>Cell 6</span><button class="copy" type="button">Copy</button></div><pre><code>example = pd.DataFrame({"A": [1, 2, 3], "B": [4, 5, 6], "Y": [7, 8, 9]})
+print(example.iloc[:, :-1].values)
+print(example.iloc[:, -1].values)</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 7.</b> One feature, 80% training and 20% testing. <code>random_state=42</code> makes the split reproducible.</p><div class="codecard"><div class="codebar"><span>Cell 7</span><button class="copy" type="button">Copy</button></div><pre><code>X_one = df.iloc[:, 0:1].values    # a 2D array with one column
+X_train, X_test, Y_train, Y_test = train_test_split(X_one, Y, test_size=0.2, random_state=42)
+print("Training:", X_train.shape, Y_train.shape)
+print("Testing: ", X_test.shape, Y_test.shape)</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 8.</b> The whole process in a few lines: <code>fit</code> learns, <code>predict</code> applies, metrics evaluate.</p><div class="codecard"><div class="codebar"><span>Cell 8</span><button class="copy" type="button">Copy</button></div><pre><code>preview = SKLinearRegression()
+preview.fit(X_train, Y_train)                  # step 5: learn the weight and bias
+Y_pred = preview.predict(X_test)               # step 6: predict on unseen data
+print("Weight:", preview.coef_.round(3), "| Bias:", round(preview.intercept_, 3))
+print("MSE:", round(mean_squared_error(Y_test, Y_pred), 2))
+print("R2: ", round(r2_score(Y_test, Y_pred), 3))   # step 7: evaluate</code></pre></div></div><div class="todo"><div class="todo-h"><span class="badge">TODO</span> Questions</div><ol class="qs"><li>How many observations are available, and how many features?</li><li>What is the target variable?</li><li>Are there missing values?</li><li>Is this a regression or a classification problem? Justify.</li><li>Why must the target be separated from the features?</li><li>What is the difference between <code>df.iloc[:, :-1]</code> and <code>df.iloc[:, -1]</code>?</li></ol><p class="muted">Answer in your notebook, in your own words.</p></div></section>
+<section id="part2" class="step"><div class="step-head"><span class="num">4</span><div><h2>Simple linear regression from scratch</h2><span class="pill">25 min</span></div></div><p class="lead">The course algorithm, written out. Read the class, then run the training cells.</p><div class="cellrow"><p class="cap"><b>Cell 1.</b> The from-scratch model. <code>fit</code> runs gradient descent, <code>update_weights</code> computes the gradients and moves <code>w</code> and <code>b</code>, <code>predict</code> returns <code>X · w + b</code>.</p><div class="codecard"><div class="codebar"><span>Cell 1</span><button class="copy" type="button">Copy</button></div><pre><code>class LinearRegression():
+
+    def __init__(self, learning_rate, iterations):
+        self.learning_rate = learning_rate
+        self.iterations = iterations
+
+    def fit(self, X, Y):
+        self.n, self.d = X.shape
+        self.w = np.zeros(self.d)
+        self.b = 0.0
+        self.X = X
+        self.Y = Y
+        for i in range(self.iterations):
+            self.update_weights()
+        return self
+
+    def update_weights(self):
+        Y_pred = self.predict(self.X)
+        dW = -(2 / self.n) * (self.X.T @ (self.Y - Y_pred))
+        db = -(2 / self.n) * np.sum(self.Y - Y_pred)
+        self.w = self.w - self.learning_rate * dW
+        self.b = self.b - self.learning_rate * db
+        return self
+
+    def predict(self, X):
+        return X @ self.w + self.b</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 2.</b> Trains on one standardized feature and reports the parameters and test metrics.</p><div class="codecard"><div class="codebar"><span>Cell 2</span><button class="copy" type="button">Copy</button></div><pre><code>X = df.iloc[:, 0:1].values    # shape (200, 1): 2D even with one feature
+Y = df.iloc[:, -1].values     # shape (200,)
+
+X_train, X_test, Y_train, Y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
+
+scaler = StandardScaler().fit(X_train)        # fit on training data only
+X_train_s = scaler.transform(X_train)
+X_test_s = scaler.transform(X_test)
+
+model = LinearRegression(learning_rate=0.01, iterations=1000)
+model.fit(X_train_s, Y_train)
+
+Y_pred_test = model.predict(X_test_s)
+print("Scaled-space weight w:", model.w)
+print("Scaled-space bias b:", round(model.b, 4))
+print("Test MSE:", round(mean_squared_error(Y_test, Y_pred_test), 4))
+print("Test R2 :", round(r2_score(Y_test, Y_pred_test), 4))</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 3.</b> Converts the scaled weight and bias back to salary units (thousands of dollars per year).</p><div class="codecard"><div class="codebar"><span>Cell 3</span><button class="copy" type="button">Copy</button></div><pre><code>def to_original_units(model, scaler):
+    w_orig = model.w / scaler.scale_
+    b_orig = model.b - np.sum(model.w * scaler.mean_ / scaler.scale_)
+    return w_orig, b_orig
+
+w_orig, b_orig = to_original_units(model, scaler)
+print(f"Salary (k$) = {w_orig[0]:.3f} * years_experience + {b_orig:.3f}")</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 4.</b> Plots real and predicted values. Points are sorted before the line is drawn, so it does not zigzag.</p><div class="codecard"><div class="codebar"><span>Cell 4</span><button class="copy" type="button">Copy</button></div><pre><code>order = np.argsort(X_test[:, 0])
+plt.figure(figsize=(7, 4.5))
+plt.scatter(X_test[:, 0], Y_test, label="Actual", alpha=0.7)
+plt.plot(X_test[order, 0], Y_pred_test[order], color="red", label="Predicted (regression line)")
+plt.xlabel("Years of experience")
+plt.ylabel("Salary (k$)")
+plt.title("Simple linear regression: test set")
+plt.legend()
+plt.show()</code></pre></div></div><div class="todo"><div class="todo-h"><span class="badge">TODO</span> Questions</div><ol class="qs"><li>Change <code>learning_rate</code> to 0.5 and then to 0.001. What do you observe? Why?</li><li>Why must <code>X</code> be a 2D array even with one feature?</li></ol><p class="muted">Answer in your notebook, in your own words.</p></div></section>
+<section id="part3" class="step"><div class="step-head"><span class="num">5</span><div><h2>Experiments on the hyperparameters</h2><span class="pill">20 min</span></div></div><p class="lead">Use the playground in section 2 to see the same effects: slow learning, divergence, and the role of iterations.</p><div class="cellrow"><p class="cap"><b>Cell 1.</b> Learning rate experiment, 1000 iterations fixed.</p><div class="codecard"><div class="codebar"><span>Cell 1</span><button class="copy" type="button">Copy</button></div><pre><code>results_lr = []
+for lr in [0.0001, 0.001, 0.01, 0.1]:
+    m = LinearRegression(learning_rate=lr, iterations=1000).fit(X_train_s, Y_train)
+    results_lr.append({
+        "learning_rate": lr,
+        "w (scaled)": round(m.w[0], 3),
+        "b": round(m.b, 3),
+        "test MSE": round(mean_squared_error(Y_test, m.predict(X_test_s)), 3),
+    })
+pd.DataFrame(results_lr)</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 2.</b> Iterations experiment, learning rate 0.01 fixed.</p><div class="codecard"><div class="codebar"><span>Cell 2</span><button class="copy" type="button">Copy</button></div><pre><code>results_it = []
+for it in [10, 100, 500, 1000, 5000]:
+    m = LinearRegression(learning_rate=0.01, iterations=it).fit(X_train_s, Y_train)
+    results_it.append({
+        "iterations": it,
+        "w (scaled)": round(m.w[0], 3),
+        "b": round(m.b, 3),
+        "test MSE": round(mean_squared_error(Y_test, m.predict(X_test_s)), 3),
+    })
+pd.DataFrame(results_it)</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 3.</b> Test size experiment, learning rate 0.1 and 500 iterations fixed.</p><div class="codecard"><div class="codebar"><span>Cell 3</span><button class="copy" type="button">Copy</button></div><pre><code>results_split = []
+for ts in [0.2, 0.33, 0.4]:
+    Xtr, Xte, ytr, yte = train_test_split(X, Y, test_size=ts, random_state=42)
+    sc = StandardScaler().fit(Xtr)
+    m = LinearRegression(learning_rate=0.1, iterations=500).fit(sc.transform(Xtr), ytr)
+    yp = m.predict(sc.transform(Xte))
+    results_split.append({
+        "test_size": ts,
+        "n_train": len(Xtr),
+        "n_test": len(Xte),
+        "test MSE": round(mean_squared_error(yte, yp), 3),
+        "test R2": round(r2_score(yte, yp), 3),
+    })
+pd.DataFrame(results_split)</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 4.</b> Raw, unscaled features: large learning rates diverge, which is why scaling matters.</p><div class="codecard"><div class="codebar"><span>Cell 4</span><button class="copy" type="button">Copy</button></div><pre><code>with warnings.catch_warnings():
+    warnings.simplefilter("ignore", RuntimeWarning)
+    for lr in [0.001, 0.01, 0.1]:
+        m = LinearRegression(learning_rate=lr, iterations=300).fit(X_train, Y_train)
+        print(f"raw features, lr={lr:&lt;6} -&gt; w={m.w[0]:.3e}, b={m.b:.3e}")</code></pre></div></div><div class="todo"><div class="todo-h"><span class="badge">TODO</span> Questions</div><ol class="qs"><li>Explain why α = 0.001 is less converged than α = 0.01 after the same number of iterations.</li><li>Why does the MSE stop changing between 1000 and 5000 iterations?</li><li>What does the raw-feature run tell you about scaling and the learning rate?</li></ol><p class="muted">Answer in your notebook, in your own words.</p></div></section>
+<section id="part4" class="step"><div class="step-head"><span class="num">6</span><div><h2>Several features</h2><span class="pill">25 min</span></div></div><p class="lead">The same class handles three features. Nothing changes in the class: <code>self.d</code> is read from <code>X.shape</code>.</p><div class="cellrow"><p class="cap"><b>Cell 1.</b> Splits and standardizes three features, trains the same class, and checks the weights against least squares.</p><div class="codecard"><div class="codebar"><span>Cell 1</span><button class="copy" type="button">Copy</button></div><pre><code>X = df.iloc[:, :-1].values    # shape (200, 3)
+Y = df.iloc[:, -1].values
+
+X_train, X_test, Y_train, Y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
+print("X_train:", X_train.shape, "| X_test:", X_test.shape)
+print("Y_train:", Y_train.shape, "| Y_test:", Y_test.shape)
+
+scaler = StandardScaler().fit(X_train)
+X_train_s = scaler.transform(X_train)
+X_test_s = scaler.transform(X_test)
+
+multi = LinearRegression(learning_rate=0.1, iterations=2000).fit(X_train_s, Y_train)
+Y_pred = multi.predict(X_test_s)
+
+print("Weights (scaled):", np.round(multi.w, 4))
+print("Bias (scaled):", round(multi.b, 4))
+
+# Check against the closed-form least-squares solution
+A = np.c_[X_train_s, np.ones(len(X_train_s))]
+ols = np.linalg.lstsq(A, Y_train, rcond=None)[0]
+print("OLS check (scaled, w then b):", np.round(ols, 4))</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 2.</b> Converts the weights and bias back to original units, one value per feature.</p><div class="codecard"><div class="codebar"><span>Cell 2</span><button class="copy" type="button">Copy</button></div><pre><code>w_orig, b_orig = to_original_units(multi, scaler)
+feature_names = df.columns[:-1].tolist()
+for name, coef in zip(feature_names, w_orig):
+    print(f"{name:&gt;18}: {coef:+.3f} k$ per unit")
+print(f"{'intercept':&gt;18}: {b_orig:.3f} k$")</code></pre></div></div>
+<div class="cellrow"><p class="cap"><b>Cell 3.</b> MSE, RMSE and R², then actual against predicted values with a diagonal for perfect predictions.</p><div class="codecard"><div class="codebar"><span>Cell 3</span><button class="copy" type="button">Copy</button></div><pre><code>mse = mean_squared_error(Y_test, Y_pred)
+print(f"MSE = {mse:.3f} | RMSE = {np.sqrt(mse):.3f} | R2 = {r2_score(Y_test, Y_pred):.3f}")
+
+plt.figure(figsize=(5.5, 5))
+plt.scatter(Y_test, Y_pred, alpha=0.7)
+min_val = min(Y_test.min(), Y_pred.min())
+max_val = max(Y_test.max(), Y_pred.max())
+plt.plot([min_val, max_val], [min_val, max_val], color="red", linestyle="--", label="Perfect prediction")
+plt.xlabel("Actual Values")
+plt.ylabel("Predicted Values")
+plt.title("Actual vs Predicted")
+plt.legend()
+plt.show()</code></pre></div></div><div class="todo"><div class="todo-h"><span class="badge">TODO</span> Questions</div><ol class="qs"><li>How many weights were learned, and why is there one per feature?</li><li>The coefficient of <code>age</code> is negative although age correlates positively with salary. Explain (hint: age is strongly correlated with experience).</li></ol><p class="muted">Answer in your notebook, in your own words.</p></div></section>
+<section id="part5" class="step"><div class="step-head"><span class="num">7</span><div><h2>Scikit-learn comparison</h2><span class="pill">10 min</span></div></div><p class="lead">The same model from the library. Compare the coefficients.</p><div class="cellrow"><p class="cap"><b>Cell 1.</b> Scikit-learn's <code>LinearRegression</code> on the same data: compare its coefficients with the from-scratch model.</p><div class="codecard"><div class="codebar"><span>Cell 1</span><button class="copy" type="button">Copy</button></div><pre><code>sk = SKLinearRegression().fit(X_train_s, Y_train)
+sk_pred = sk.predict(X_test_s)
+
+comparison = pd.DataFrame({
+    "From scratch": np.r_[multi.w, multi.b],
+    "Scikit-learn": np.r_[sk.coef_, sk.intercept_],
+}, index=feature_names + ["intercept"])
+print(comparison.round(4))
+
+print("\nMax absolute difference in test predictions:",
+      round(np.max(np.abs(Y_pred - sk_pred)), 5))
+print(f"Scikit-learn test MSE = {mean_squared_error(Y_test, sk_pred):.3f}, R2 = {r2_score(Y_test, sk_pred):.3f}")</code></pre></div></div><div class="todo"><div class="todo-h"><span class="badge">TODO</span> Questions</div><ol class="qs"><li>Why do the coefficients match here, and when might they not?</li></ol><p class="muted">Answer in your notebook, in your own words.</p></div></section>
+<div class="banner"><div class="banner-icon">→</div><div><h3>You do not need to write all this code</h3>
+          <p>Once you understand the algorithm, scikit-learn does it in three lines: <code>LinearRegression().fit(X_train, y_train)</code>, then <code>predict</code>. Open the application page to solve the startup exercise this way.</p>
+          <a class="btn" href="Linear_Regression_Lab_Application_EN.html">Open the application page →</a></div></div>
+<section id="quiz" class="step"><div class="step-head"><span class="num">8</span><div><h2>Quick quiz</h2></div></div><div class="quiz"><div class="qz"><p><b>1. What does the learning rate α control?</b></p><label><input type="radio" name="q1" value="a"> The number of rows used</label><br><label><input type="radio" name="q1" value="b"> The size of each update step</label><br><label><input type="radio" name="q1" value="c"> The share of data in the test set</label><br></div><div class="qz"><p><b>2. Do you need to write gradient descent to fit a linear regression with scikit-learn?</b></p><label><input type="radio" name="q2" value="a"> Yes, always</label><br><label><input type="radio" name="q2" value="b"> No: <code>LinearRegression().fit(X, y)</code> computes the least-squares solution directly</label><br></div><div class="qz"><p><b>3. Why is the MSE squared?</b></p><label><input type="radio" name="q3" value="a"> It makes the largest errors count more, and it is smooth to differentiate</label><br><label><input type="radio" name="q3" value="b"> It turns negative errors into zero</label><br></div><button id="check" class="btn" type="button">Check answers</button><p id="score" class="status"></p></div></section>
+<section class="step" id="reference"><div class="step-head"><span class="num">i</span><div><h2>Reference: functions used in the lab</h2></div></div><table class="table"><thead><tr><th>Function</th><th>What it does</th><th>Returns</th></tr></thead><tbody><tr><td><code>pd.read_csv(path)</code></td><td>Loads a CSV file into a table</td><td>DataFrame</td></tr><tr><td><code>df.info()</code>, <code>df.describe()</code>, <code>df.isnull().sum()</code></td><td>Types, statistics, missing values</td><td>printed / DataFrame</td></tr><tr><td><code>train_test_split(X, y, test_size, random_state)</code></td><td>Splits into training and testing sets</td><td>4 arrays</td></tr><tr><td><code>StandardScaler()</code>: <code>.fit</code>, <code>.transform</code></td><td>Mean 0, standard deviation 1 for each feature</td><td>scaled array</td></tr><tr><td><code>Pipeline([...])</code></td><td>Chains preprocessing and the model</td><td>pipeline</td></tr><tr><td><code>LinearRegression()</code>: <code>.fit</code>, <code>.predict</code>, <code>.coef_</code>, <code>.intercept_</code></td><td>Least-squares linear model</td><td>model / array / number</td></tr><tr><td><code>mean_squared_error(y_true, y_pred)</code></td><td>Average squared error (squared units)</td><td>number</td></tr><tr><td><code>r2_score(y_true, y_pred)</code></td><td>Share of variance explained (1 is perfect)</td><td>number</td></tr></tbody></table></section>
+</main>
+<footer>Linear Regression · Interactive Lab · Master M1 BDDS</footer>
+<script>
+(function(){
+const LB = {"pg_play": "▶ Play", "pg_pause": "❚❚ Pause", "pg_running": "Running…", "pg_diverged": "Diverged: the step is too large. Gradient descent overshoots further each step. Lower α.", "pg_stopped": "Stopped at the chosen number of iterations.", "pg_axis_x": "years of experience", "pg_axis_y": "salary (k$)", "pg_loss": "MSE (k$²), log scale"};
+const P = [[15.5, 75.19], [8.8, 54.31], [17.2, 74.0], [13.9, 72.04], [1.9, 28.14], [19.5, 80.83], [15.2, 66.31], [15.7, 77.97], [2.6, 46.95], [9.0, 53.47], [7.4, 41.4], [18.5, 78.31], [12.9, 63.54], [16.5, 83.55], [8.9, 49.74], [4.5, 45.9], [11.1, 59.91], [1.3, 43.5], [16.6, 84.09], [12.6, 61.96], [15.2, 77.35], [7.1, 50.81], [19.4, 79.44], [17.9, 69.06], [15.6, 70.79], [3.9, 40.12], [9.3, 55.32], [0.9, 38.71], [3.1, 45.92], [13.7, 61.79], [14.9, 80.25], [19.4, 76.74], [6.5, 46.38], [7.4, 56.78], [9.4, 61.82], [3.8, 44.98], [2.6, 34.37], [9.5, 55.7], [4.5, 46.7], [13.4, 66.54], [8.7, 49.3], [16.7, 78.19], [14.0, 75.2], [6.2, 43.88], [16.6, 74.55], [16.1, 72.61], [7.7, 55.31], [5.8, 47.34], [13.6, 63.15], [2.8, 39.32], [4.0, 52.9], [0.1, 24.27], [15.7, 75.65], [13.3, 78.66], [14.1, 69.54], [15.6, 78.45], [9.2, 52.43], [11.4, 64.56], [2.8, 33.68], [2.3, 40.01], [13.4, 61.94], [9.4, 60.89], [11.3, 57.55], [15.3, 74.92], [12.7, 60.94], [11.1, 63.7], [11.2, 62.88], [6.1, 45.37], [0.6, 35.81], [8.7, 56.6], [4.3, 43.05], [8.2, 43.73], [17.1, 72.68], [4.7, 41.74], [1.2, 35.23], [5.6, 43.67], [5.9, 41.53], [13.2, 60.14], [11.1, 66.88], [15.7, 70.76], [13.3, 60.19], [8.1, 53.39], [16.3, 79.04], [3.3, 38.99], [0.5, 29.58], [1.8, 41.44], [14.4, 67.4], [9.2, 66.13], [3.2, 46.88], [10.0, 63.75], [3.0, 47.63], [13.9, 71.62], [8.9, 58.35], [7.6, 61.21], [6.0, 42.91], [12.6, 66.96], [7.2, 49.68], [1.8, 37.66], [2.4, 41.99], [19.2, 83.36], [18.2, 73.8], [14.0, 66.26], [5.3, 42.27], [19.4, 82.31], [15.6, 59.99], [14.3, 69.64], [9.0, 49.37], [5.4, 41.42], [1.9, 38.1], [18.1, 71.59], [9.1, 51.95], [4.0, 48.05], [6.1, 44.27], [11.6, 54.88], [3.5, 49.32], [17.1, 87.75], [15.2, 71.3], [14.4, 62.36], [8.6, 60.93], [12.5, 67.56], [11.7, 61.84], [13.0, 66.05], [1.7, 37.06], [8.3, 46.61], [0.8, 35.55], [9.9, 53.91], [6.6, 41.64], [2.9, 38.2], [2.1, 48.79], [11.8, 61.7], [3.4, 41.61], [18.5, 86.67], [11.6, 63.51], [6.9, 41.73], [11.8, 53.51], [0.5, 27.56], [19.2, 91.04], [9.6, 58.73], [15.7, 75.92], [1.7, 29.69], [9.7, 49.77], [9.8, 67.09], [18.8, 77.23], [11.4, 60.69], [9.5, 53.0], [5.3, 47.96], [6.6, 50.73], [10.4, 62.71], [8.8, 55.23], [0.4, 24.52], [16.5, 69.46], [17.9, 82.36], [2.8, 45.35], [11.1, 60.87], [2.2, 35.26], [13.4, 63.9], [5.6, 47.72], [13.2, 73.79], [14.5, 68.32], [15.4, 74.21], [2.2, 35.53], [18.3, 83.0], [4.6, 47.5], [0.7, 31.29], [11.1, 76.75], [7.4, 59.24], [16.6, 83.24], [16.2, 66.82], [6.3, 52.77], [19.1, 83.91], [5.8, 46.27], [10.3, 60.75], [5.1, 56.09], [18.7, 83.31], [3.3, 40.8], [0.9, 33.61], [8.7, 44.62], [19.8, 79.83], [17.8, 83.08], [15.0, 65.98], [17.8, 81.23], [17.9, 85.27], [10.4, 61.44], [6.3, 46.77], [15.4, 81.1], [13.2, 66.65], [7.5, 60.36], [1.9, 33.98], [14.9, 72.44], [5.2, 50.44], [18.7, 82.34], [4.8, 49.0], [2.5, 46.73], [16.6, 85.89], [3.1, 48.53], [3.6, 39.05], [12.0, 68.2], [17.5, 77.53], [3.9, 42.54], [6.2, 48.37]];
+const n = P.length;
+const xs = P.map(p=>p[0]), ys = P.map(p=>p[1]);
+const mu = xs.reduce((a,b)=>a+b,0)/n;
+const sd = Math.sqrt(xs.reduce((a,b)=>a+(b-mu)**2,0)/n);
+const zs = xs.map(x=>(x-mu)/sd);
+const ybar = ys.reduce((a,b)=>a+b,0)/n;
+const wStar = zs.reduce((a,z,i)=>a+z*ys[i],0)/n;
+const bStar = ybar;
+const xmin=0, xmax=20, ymin=20, ymax=100;
+const W=640,H=380,PL=52,PR=16,PT=14,PB=40;
+const sx = x => PL + (x-xmin)/(xmax-xmin)*(W-PL-PR);
+const sy = y => H-PB - (y-ymin)/(ymax-ymin)*(H-PB-PT);
+const svgNS = "http://www.w3.org/2000/svg";
+const scatter = document.getElementById("scatter");
+function el(tag, attrs, parent){ const e=document.createElementNS(svgNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+for(let v=20; v<=100; v+=20){ el("line",{x1:PL,x2:W-PR,y1:sy(v),y2:sy(v),class:"grid"},scatter); el("text",{x:PL-8,y:sy(v)+4,class:"tick","text-anchor":"end"},scatter).textContent=v; }
+for(let v=0; v<=20; v+=4){ el("text",{x:sx(v),y:H-PB+18,class:"tick","text-anchor":"middle"},scatter).textContent=v; }
+el("line",{x1:PL,x2:PL,y1:PT,y2:H-PB,class:"axis"},scatter);
+el("line",{x1:PL,x2:W-PR,y1:H-PB,y2:H-PB,class:"axis"},scatter);
+el("text",{x:W/2,y:H-4,class:"lbl","text-anchor":"middle"},scatter).textContent=LB.pg_axis_x;
+el("text",{x:14,y:H/2,class:"lbl","text-anchor":"middle",transform:"rotate(-90 14 "+(H/2)+")"},scatter).textContent=LB.pg_axis_y;
+P.forEach(p=>el("circle",{cx:sx(p[0]),cy:sy(p[1]),r:3.2,class:"pt"},scatter));
+const line = el("line",{class:"fitline",x1:0,y1:0,x2:0,y2:0},scatter);
+const loss = document.getElementById("loss");
+let w=0,b=0,it=0,hist=[],playing=false,diverged=false;
+const lrEl=document.getElementById("lr"), itEl=document.getElementById("iters");
+function lr(){ return parseFloat(lrEl.value); }
+function step(){
+  let dw=0,db=0,cost=0;
+  for(let i=0;i<n;i++){ const e=w*zs[i]+b-ys[i]; dw+=e*zs[i]; db+=e; cost+=e*e; }
+  cost/=n; dw*=2/n; db*=2/n;
+  hist.push(cost);
+  w-=lr()*dw; b-=lr()*db; it++;
+  if(!isFinite(w)||!isFinite(b)||Math.abs(w)>1e6){ diverged=true; playing=false; }
+}
+function drawLine(){
+  const a = w/sd, c = b - w*mu/sd;
+  line.setAttribute("x1", sx(xmin)); line.setAttribute("x2", sx(xmax));
+  line.setAttribute("y1", sy(a*xmin+c)); line.setAttribute("y2", sy(a*xmax+c));
+}
+function drawLoss(){
+  loss.innerHTML="";
+  const W2=320,H2=200,Lx=40,R=10,T=10,B=24;
+  el("rect",{x:0,y:0,width:W2,height:H2,class:"bg"},loss);
+  el("line",{x1:Lx,x2:Lx,y1:T,y2:H2-B,class:"axis"},loss);
+  el("line",{x1:Lx,x2:W2-R,y1:H2-B,y2:H2-B,class:"axis"},loss);
+  el("text",{x:Lx+4,y:T+12,class:"tick"},loss).textContent=LB.pg_loss;
+  if(hist.length<2) return;
+  const lg = v => Math.log10(Math.max(v,1e-3));
+  const maxL = lg(hist[0])+0.1, minL = Math.min(...hist.slice(-400).map(lg))-0.2;
+  const X = i => Lx + i/(Math.max(hist.length-1,1))*(W2-Lx-R);
+  const Y = v => T + (maxL - lg(v))/(maxL-minL)*(H2-B-T);
+  let d="";
+  hist.forEach((v,i)=>{ if(i%Math.ceil(hist.length/300)===0 || i===hist.length-1) d += (d?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1); });
+  el("path",{d,class:"lossline"},loss);
+}
+function render(){
+  drawLine(); drawLoss();
+  document.getElementById("sit").textContent = it;
+  const a=w/sd, c=b-w*mu/sd;
+  document.getElementById("sw").textContent = diverged?"∞":a.toFixed(2);
+  document.getElementById("sb").textContent = diverged?"∞":c.toFixed(2);
+  const last = hist.length? hist[hist.length-1] : null;
+  document.getElementById("scost").textContent = last===null?"–": (diverged?"∞":last.toFixed(1));
+  document.getElementById("starget").textContent = (wStar/sd).toFixed(2)+" / "+(bStar-wStar*mu/sd).toFixed(2);
+  const st = document.getElementById("status");
+  if(diverged) st.textContent=LB.pg_diverged;
+  else if(it>=parseInt(itEl.value)&&it>0) st.textContent=LB.pg_stopped;
+  else st.textContent = playing? LB.pg_running : "";
+}
+function reset(){ w=0;b=0;it=0;hist=[];diverged=false;playing=false; document.getElementById("play").textContent=LB.pg_play; render(); }
+function tick(){
+  if(!playing) return;
+  const target=parseInt(itEl.value);
+  for(let k=0;k<2 && it<target && !diverged;k++) step();
+  render();
+  if(it>=target || diverged){ playing=false; document.getElementById("play").textContent=LB.pg_play; return; }
+  requestAnimationFrame(tick);
+}
+document.getElementById("play").onclick=()=>{
+  if(diverged || it>=parseInt(itEl.value)) reset();
+  playing=!playing;
+  document.getElementById("play").textContent = playing? LB.pg_pause : LB.pg_play;
+  if(playing) requestAnimationFrame(tick);
+};
+document.getElementById("reset").onclick=reset;
+lrEl.oninput=()=>{ document.getElementById("lrv").textContent=lr().toFixed(3); reset(); };
+itEl.oninput=()=>{ document.getElementById("itv").textContent=itEl.value; if(it>parseInt(itEl.value)) reset(); else render(); };
+document.getElementById("lrv").textContent=lr().toFixed(3);
+document.getElementById("itv").textContent=itEl.value;
+function jump(){ reset(); const target=parseInt(itEl.value); while(it<target && !diverged) step(); render(); }
+lrEl.addEventListener("change", jump);
+itEl.addEventListener("change", jump);
+reset(); jump();
+})();
+</script>
+<script>document.getElementById('check').onclick=function(){const ans={"q1": "b", "q2": "b", "q3": "a"}; let s=0,tot=0;for(const q in ans){ tot++; const c=document.querySelector('input[name="'+q+'"]:checked'); if(c && c.value===ans[q]) s++; }document.getElementById('score').textContent = s===tot? "All correct." : ("{s} out of {t} correct. Re-read the concepts section.").replace('{s}',s).replace('{t}',tot);};</script>
+<script>
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".tabpane").forEach(x=>x.classList.remove("on"));
+  t.classList.add("on"); document.getElementById("pane-"+t.dataset.tab).classList.add("on");
+});
+</script>
+<script>
+(function(){
+const bar=document.querySelector('.progress');
+window.addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight);bar.style.width=(p*100)+'%';});
+const links=[...document.querySelectorAll('nav.toc a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section.step').forEach(s=>io.observe(s));
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.closest('.codecard').querySelector('code').innerText).then(()=>{const old=b.textContent;b.textContent="Copied";setTimeout(()=>b.textContent=old,1200);});});
+})();
+</script>
+</body>
+</html>

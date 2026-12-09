@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Regression Lab · Choose your language · Choisissez votre langue</title>
+<style>
+  :root { --bg:#f6f7fb; --surface:#fff; --text:#1d2330; --muted:#5d6676; --accent:#2563eb; --accent2:#7c3aed; --accent-soft:#e8efff; --border:#e1e5ee; color-scheme:light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#0f1218; --surface:#171c26; --text:#e6e9f0; --muted:#9aa4b5; --accent:#6ea8ff; --accent2:#a78bfa; --accent-soft:#1d2a44; --border:#283042; color-scheme:dark; }
+  }
+  :root[data-theme="dark"] { --bg:#0f1218; --surface:#171c26; --text:#e6e9f0; --muted:#9aa4b5; --accent:#6ea8ff; --accent2:#a78bfa; --accent-soft:#1d2a44; --border:#283042; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background:var(--bg); color:var(--text); display:flex; align-items:center; justify-content:center; padding:28px 16px; }
+  main { width:100%; max-width:820px; text-align:center; }
+  h1 { font-size:clamp(1.6rem,4vw,2.2rem); margin:0 0 8px; }
+  .sub { color:var(--muted); margin:0 0 4px; }
+  .sub2 { color:var(--muted); font-size:.92rem; margin:0 0 30px; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .choice { display:block; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:30px 22px; text-decoration:none; color:var(--text); transition:transform .2s, border-color .2s, box-shadow .2s; }
+  .choice:hover { transform:translateY(-4px); border-color:var(--accent); box-shadow:0 10px 24px rgba(0,0,0,.08); }
+  .flag { font-size:2.2rem; margin-bottom:8px; }
+  .choice h2 { margin:0 0 6px; font-size:1.3rem; }
+  .choice p { margin:0; color:var(--muted); font-size:.95rem; }
+  .go { display:inline-block; margin-top:16px; padding:8px 16px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-weight:600; font-size:.9rem; }
+  .extra { margin-top:28px; padding:20px; border:1px dashed var(--border); border-radius:16px; color:var(--muted); font-size:.95rem; text-align:left; }
+  .extra h3 { margin:0 0 10px; font-size:1rem; color:var(--text); }
+  .extra a { color:var(--accent); font-weight:600; text-decoration:none; }
+  .extra a:hover { text-decoration:underline; }
+  .extra p { margin:6px 0; }
+  @media (max-width:600px) { .choices { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Linear Regression Lab</h1>
+  <p class="sub">Practical lab · Master M1 BDDS · 120 minutes</p>
+  <p class="sub2">Choose your language · Choisissez votre langue</p>
+
+  <div class="choices">
+    <a class="choice" href="Linear_Regression_Lab_Overview_EN.html">
+      <div class="flag">🇬🇧</div>
+      <h2>English</h2>
+      <p>Concepts, interactive gradient descent, code, exercise and bonus questions.</p>
+      <span class="go">Open in English →</span>
+    </a>
+    <a class="choice" href="Linear_Regression_Lab_Overview_FR.html" lang="fr">
+      <div class="flag">🇫🇷</div>
+      <h2>Français</h2>
+      <p>Concepts, descente de gradient interactive, code, exercice et questions bonus.</p>
+      <span class="go">Ouvrir en français →</span>
+    </a>
+  </div>
+
+  <div class="extra" style="margin-top:18px">
+    <h3>Application: Exercise on 50_Startups.csv · Application : exercice sur 50_Startups.csv</h3>
+    <p>
+      <a href="Linear_Regression_Lab_Application_EN.html">Open the application (English)</a> ·
+      <a href="Linear_Regression_Lab_Application_FR.html" lang="fr">Ouvrir l’application (français)</a>
+    </p>
+  </div>
+
+  <div class="extra">
+    <h3>Datasets · Jeux de données</h3>
+    <p>
+      <a href="50_Startups.csv" download>Download 50_Startups.csv</a> · 50 startups, used in the exercise.<br>
+      <a href="50_Startups.csv" download>Télécharger 50_Startups.csv</a> · 50 startups, utilisé dans l’exercice.
+    </p>
+    <p>
+      <a href="salary_data.csv" download>Download salary_data.csv</a> · synthetic salary data (reference; the lab generates it).<br>
+      <a href="salary_data.csv" download>Télécharger salary_data.csv</a> · données salariales synthétiques (référence ; le TP les génère).
+    </p>
+    <p>Place the datasets in the same folder as your notebook. · Placez les fichiers dans le même dossier que votre notebook.</p>
+  </div>
+</main>
+</body>
+</html>
